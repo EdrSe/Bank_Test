@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/test/">
+    <Project Path="test/Application_tests/Application_tests.csproj" Id="ad364a82-9af3-4890-b30b-3335103e749f" />
+    <Project Path="test/Domain_tests/Domain_tests.csproj" Id="920ec8ec-7cae-4369-9840-9dfeb39e354e" />
+  </Folder>
+  <Project Path="Application/Application.csproj" Id="c65836bc-a580-4982-8dfc-f2a3a1c07eeb" />
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+  <Project Path="Domain/Domain.csproj" />
+  <Project Path="Infrastructure/Infrastructure.csproj" />
+  <Project Path="Presentation/Presentation.csproj" Id="b853670e-833b-42d5-b0cc-b7311d3bc694" />
+  <Project Path="Test_Task_API/Test_Task_API.csproj" />
+</Solution>

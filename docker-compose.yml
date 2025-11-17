@@ -1,0 +1,64 @@
+services:
+  postgres_bank_task_DB:
+    container_name: bank_task
+    image: postgres
+    ports:  
+      - "2101:5432"
+    restart: always
+    environment:
+      - POSTGRES_USER=bankTask
+      - POSTGRES_PASSWORD=123
+      - POSTGRES_DB=BankTaskDB
+    volumes:
+      - bankTaskVolume:/var/lib/postgresql
+  
+  reddis_bank_task:
+    image: redis:latest
+    container_name: redis_bank_task
+    ports:
+      - "2011:6379"
+
+  elasticSearch_bank_task:
+    image: docker.elastic.co/elasticsearch/elasticsearch-wolfi:9.2.1
+    container_name: elasticsearch_bank_task
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "2012:9200"
+      - "2013:9300"
+    volumes:
+      - esdata_bank_task:/usr/share/elasticsearch/data
+
+  kibana_bank_task:
+    image: docker.elastic.co/kibana/kibana:9.2.1
+    container_name: kibana_bank_task
+    ports:
+      - "2014:5601"
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch_bank_task:9200
+    depends_on:
+      - elasticSearch_bank_task
+ 
+
+  bank_api:
+    container_name: bank_task_api
+    build:
+      context: ./Test_Task_API
+      dockerfile: Dockerfile
+    ports:
+      - "5000:8080"
+    environment: 
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__connStr: "Host=postgres_bank_task_DB;Port=5432;Database=BankTaskDB;Username=bankTask;Password=123"
+      ConnectionStrings__reddis: "reddis_bank_task:6379"
+
+      Serilog__WriteTo__1__Args__nodeUris: "http://elasticSearch_bank_task:9200"
+
+    depends_on:
+      - postgres_bank_task_DB
+
+volumes:
+  bankTaskVolume:
+  esdata_bank_task:
